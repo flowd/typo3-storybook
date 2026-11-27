@@ -105,7 +105,10 @@ function testFunction {
        return
        ;;
      copyToDev)
-       rsync -av --delete --exclude-from=exclude-watchMode.txt ../ ../Documentation/dummy-project/vendor/andersundsehr/storybook/
+       # --chmod: the copy is written by the host user but later modified by the container user `ubuntu` (uid 1000).
+       # On Linux CI (runner uid 1001) they differ: `npm ci` in the dummy project runs the prepare script of the linked
+       # package and tsc overwrites dist/ in the copy, which fails with "permission denied" on 644 files.
+       rsync -av --delete --chmod=ugo+rwX --exclude-from=exclude-watchMode.txt ../ ../Documentation/dummy-project/vendor/andersundsehr/storybook/
        return
        ;;
      reset)
